@@ -5,11 +5,11 @@ export default function StrategicInsights({ onSimulate }: { onSimulate: () => vo
   const k=(v:number,d=1)=>`$${format(Math.abs(v),d)}k`;
   const adv2=data.decision.advertisingTwoQuarter, prom2=data.decision.promotionTwoQuarter;
   return <section className="strategic-insights" aria-labelledby="insights-title">
-    <div className="chapter-heading"><div><p className="eyebrow amber">STRATEGIC INSIGHTS · ANSWERS TO THE CASE</p><h1 id="insights-title">Three questions, <span className="serif-word">clear answers.</span></h1><p className="chapter-deck">What the model tells Sally Franklin about next year’s budget.</p></div></div>
+    <div className="chapter-heading"><div><h1 id="insights-title">Strategic <span className="serif-word" style={{color:'var(--amber)'}}>insights</span></h1><p className="chapter-deck">What the model tells Sally Franklin about next year’s budget.</p></div></div>
     <div className="insight-columns">
       <article><span className="eyebrow violet">Q1 · PROMOTION OR ADVERTISING?</span><h2>Spend the next<br />$1,000 on advertising.</h2>
         <p className="insight-evidence">Advertising: <strong>+{k(c('adv').coefficient)}</strong> now <strong>+{k(c('adv_lag1').coefficient)}</strong> next quarter = <strong>+{k(adv2)}</strong><br />Promotion: <strong>+{k(c('prom').coefficient)}</strong> now <strong>−{k(c('prom_lag1').coefficient)}</strong> next quarter = <strong>+{k(prom2)}</strong></p>
-        <h3>What it means</h3><p>Promotion looks stronger in the quarter it runs, but stores stock up on the deal and order less the next quarter. Advertising keeps working into the next quarter. Over two quarters, advertising brings almost twice as much sales per dollar.</p>
+        <h3>What this means</h3><p>When we analysed the data, promotion looked stronger in the quarter it runs, but stores stock up on the deal and order less the following quarter. Advertising keeps working into the next quarter. Over two quarters, advertising brings almost twice as much sales per dollar.</p>
         <h3>Break-even</h3><p>Advertising pays for itself if the product’s gross margin is above {format(data.decision.advertisingBreakEvenMargin*100,1)}%. Promotion needs {format(data.decision.promotionBreakEvenMargin*100,1)}%.</p></article>
       <article><span className="eyebrow amber">Q2 · COUNTER-CYCLICAL?</span><h2>Yes. It sells better<br />in bad times.</h2>
         <p className="insight-evidence">Each extra point on the economic index: <strong>−{k(c('index').coefficient)}</strong> in sales<br />Statistically significant: <strong>p = {format(c('index').pValue,3)}</strong></p>
