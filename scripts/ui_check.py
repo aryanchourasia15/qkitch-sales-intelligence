@@ -39,7 +39,7 @@ with sync_playwright() as p:
     response = page.goto(PREVIEW, wait_until='networkidle')
     record('Local preview responds HTTP 200', response.status == 200)
     expect(page.get_by_role('heading', name='Sales, connected.')).to_be_visible()
-    expect(page).to_have_title('QKitch — Draft')
+    expect(page).to_have_title('Data Science Group 3')
     expect(page.locator('.research-question')).to_have_text('How can QKitch use historical marketing spending and market conditions to better understand sales and evaluate future decisions?')
     record('Draft name, exact business question and opening chapter are visible')
     page.screenshot(path=str(OUT/'business-question-desktop.png'),full_page=True)

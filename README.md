@@ -1,8 +1,8 @@
-# QKitch — Draft
+# Data Science Group 3
 
 ## Presentation draft
 
-The display name and browser title are QKitch — Draft. The existing repository name, GitHub Pages address, relative asset configuration and deployment workflow are unchanged. The presentation update uses the same validated model and the existing GitHub Pages deployment workflow.
+The display name and browser title are Data Science Group 3. QKitch remains the business case analyzed in the presentation. The existing repository name, GitHub Pages address, relative asset configuration and deployment workflow are unchanged. The presentation uses the same validated model and the existing GitHub Pages deployment workflow.
 
 The guided chapter sequence targets **6:30**:
 
