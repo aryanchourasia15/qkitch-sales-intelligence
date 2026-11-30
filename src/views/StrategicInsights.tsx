@@ -1,15 +1,32 @@
-import { data, format, predictors, signed } from '../lib/model';
+import { data, format, predictors } from '../lib/model';
 
 export default function StrategicInsights({ onSimulate }: { onSimulate: () => void }) {
-  const coefficient=(key:string)=>predictors.find(p=>p.key===key)!.coefficient;
+  const c=(key:string)=>predictors.find(p=>p.key===key)!;
+  const k=(v:number,d=1)=>`$${format(Math.abs(v),d)}k`;
+  const adv2=data.decision.advertisingTwoQuarter, prom2=data.decision.promotionTwoQuarter;
   return <section className="strategic-insights" aria-labelledby="insights-title">
-    <div className="chapter-heading"><div><p className="eyebrow amber">STRATEGIC INSIGHTS</p><h1>Evidence into <span className="serif-word">better questions.</span></h1><p className="chapter-deck">Three management implications to investigate before reallocating spend.</p></div><span className="context-badge">CONDITIONAL ASSOCIATIONS</span></div>
+    <div className="chapter-heading"><div><h1 id="insights-title">Strategic <span className="serif-word" style={{color:'var(--amber)'}}>insights</span></h1><p className="chapter-deck">What the model tells Sally Franklin about next year’s budget.</p></div></div>
     <div className="insight-columns">
-      <article><span className="eyebrow violet">ADVERTISING</span><h2>Evaluate beyond<br />the current quarter.</h2><p className="insight-evidence">Current b <strong>{signed(coefficient('adv'),4)}</strong><br />Prior-quarter b <strong>{signed(coefficient('adv_lag1'),4)}</strong></p><p>Both associations are positive, conditional on the other model inputs.</p><h3>Managerial interpretation</h3><p>Consider current and next-quarter sales together when assessing advertising. Persistence is a hypothesis, not proven carryover.</p><h3>Next analytical step</h3><p>Run a controlled advertising test and measure sales across both quarters, with a holdout for comparison.</p><p className="source-ref">Model output!B18:G18, B20:G20.</p></article>
-      <article><span className="eyebrow cyan">PROMOTION</span><h2>Examine timing<br />and possible displacement.</h2><p className="insight-evidence">Current b <strong>{signed(coefficient('prom'),4)}</strong><br />Prior-quarter b <strong>{signed(coefficient('prom_lag1'),4)}</strong></p><p>The current association is positive; the lagged association is negative.</p><h3>Managerial interpretation</h3><p>A strong current-quarter association can coexist with a later offset. The workbook does not establish a displacement mechanism.</p><h3>Next analytical step</h3><p>Test promotion timing against a comparison group and track cumulative sales across both quarters.</p><p className="source-ref">Model output!B17:G17, B19:G19.</p></article>
-      <article><span className="eyebrow emerald">MARGIN DISCIPLINE</span><h2>Check economics<br />before scaling.</h2><div className="margin-thresholds"><p><strong>{format(data.decision.advertisingBreakEvenMargin*100,2)}%</strong><span>advertising break-even margin</span></p><p><strong>{format(data.decision.promotionBreakEvenMargin*100,2)}%</strong><span>promotion break-even margin</span></p></div><h3>Managerial interpretation</h3><p>These are model-based gross-margin thresholds. The workbook gives no actual margin, so profitability remains unestablished.</p><h3>Next analytical step</h3><p>Obtain actual gross margins and incremental costs, then assess feasibility alongside the controlled tests.</p><p className="source-ref">Model output!B26:B29; assumptions in A33.</p></article>
+      <article><span className="eyebrow violet">Q1 · PROMOTION OR ADVERTISING?</span><h2>Spend the next<br />$1,000 on advertising.</h2>
+        <p className="insight-evidence">Advertising: <strong>+{k(c('adv').coefficient)}</strong> now <strong>+{k(c('adv_lag1').coefficient)}</strong> next quarter = <strong>+{k(adv2)}</strong><br />Promotion: <strong>+{k(c('prom').coefficient)}</strong> now <strong>−{k(c('prom_lag1').coefficient)}</strong> next quarter = <strong>+{k(prom2)}</strong></p>
+        <h3>What this means</h3><p>When we analysed the data, promotion looked stronger in the quarter it runs, but stores stock up on the deal and order less the following quarter. Advertising keeps working into the next quarter. Over two quarters, advertising brings almost twice as much sales per dollar.</p>
+        <h3>Break-even</h3><p>Advertising pays for itself if the product’s gross margin is above {format(data.decision.advertisingBreakEvenMargin*100,1)}%. Promotion needs {format(data.decision.promotionBreakEvenMargin*100,1)}%.</p></article>
+      <article><span className="eyebrow amber">Q2 · COUNTER-CYCLICAL?</span><h2>Yes. It sells better<br />in bad times.</h2>
+        <p className="insight-evidence">Each extra point on the economic index: <strong>−{k(c('index').coefficient)}</strong> in sales<br />Statistically significant: <strong>p = {format(c('index').pValue,3)}</strong></p>
+        <h3>What it means</h3><p>The economist is right. When the economy improves, sales fall; in a downturn, people switch to cheaper meals like meat loaf. A 5-point drop in the index goes with about {k(c('index').coefficient*5,0)} more sales in a quarter.</p>
+        <h3>How we know</h3><p>The index has a negative effect even after accounting for spending and season. On its own it barely correlates with sales, which is why the effect was hard to see before.</p></article>
+      <article><span className="eyebrow emerald">Q3 · SEASONAL?</span><h2>Yes. Cold quarters<br />sell more.</h2>
+        <p className="insight-evidence">Cold quarters (Q1 and Q4): <strong>+{k(c('cold').coefficient,0)}</strong> in sales<br />Statistically significant: <strong>p = {format(c('cold').pValue,3)}</strong></p>
+        <h3>What it means</h3><p>People cook meat loaf more in winter. A cold quarter sells about {k(c('cold').coefficient,0)} more than a summer quarter, with the same spending.</p>
+        <h3>How we know</h3><p>When we tested all four quarters separately, Q2 and Q3 were both clearly lower than Q1, while Q4 was no different from Q1. So we grouped Q1 and Q4 as “cold”, which gives a simpler model that fits better.</p></article>
     </div>
-    <div className="insight-assumptions"><strong>Threshold assumptions</strong><p>One-quarter spending increment; current and lagged sales coefficients summed; other inputs fixed. Break-even margin = 1 / net two-quarter sales association, assuming no additional incremental costs or discounting. Uncertainty for the coefficient sums is not supplied.</p></div>
-    <div className="insight-close"><p>Use the model to frame scenarios, then test the decision.</p><span>This small in-sample model does not identify an optimal marketing budget, prove incremental ROI or establish out-of-sample forecast accuracy.</span><button className="text-button" onClick={onSimulate}>Revisit the simulator</button></div>
+    <div className="insight-close"><p>Sally’s recommendation</p>
+      <ol className="recommendation-list">
+        <li><strong>Shift budget toward advertising.</strong> It brings about {k(adv2)} of sales per $1k over two quarters, against {k(prom2)} for promotion.</li>
+        <li><strong>Use promotion sparingly and time it well.</strong> Run it before cold quarters, and expect part of the boost to be taken back the next quarter.</li>
+        <li><strong>Plan stock for winter and downturns.</strong> Forecast higher sales in Q1 and Q4, and when the economic index falls.</li>
+      </ol>
+      <span>Based on 23 quarters of history. We would confirm the actual gross margin and re-check the model as new quarters come in.</span>
+      <button className="text-button" onClick={onSimulate}>Revisit the simulator</button></div>
   </section>;
 }

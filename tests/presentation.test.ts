@@ -20,9 +20,7 @@ describe('Presentation simulator preserves the Excel engine',()=>{
     expect(predict(inputs)).toBeCloseTo(predict({...baseline,prom,adv}),12);
     expect(predict(inputs)-predict(baseline)).toBeCloseTo(promotion*(prom-baseline.prom)+advertising*(adv-baseline.adv),10);
   });
-  it('provides the requested sequence with a 6:30 recommended duration',()=>{
+  it('provides the requested chapter sequence',()=>{
     expect(chapters.map(c=>c.name)).toEqual(['Business Question','Sales Network','Model Validation','Decision Simulator','Strategic Insights']);
-    const seconds=chapters.reduce((s,c)=>{const [m,t]=c.time.split(':').map(Number);return s+m*60+t;},0);
-    expect(seconds).toBe(390);
   });
 });

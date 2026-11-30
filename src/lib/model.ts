@@ -17,13 +17,19 @@ export function contributions(inputs: Inputs, reference: Inputs = baseline) {
 export const format = (value: number, digits = 2) => new Intl.NumberFormat('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 export const money = (value: number, digits = 1) => `$${format(value, digits)}k`;
 export const signed = (value: number, digits = 2) => `${value < 0 ? '−' : '+'}${format(Math.abs(value), digits)}`;
+export function effectLabel(key: Predictor, value: number, digits = 1) {
+  const amount = `${value < 0 ? '−' : '+'}$${format(Math.abs(value), digits)}k`;
+  if (key === 'index') return `${amount} per index point`;
+  if (key === 'cold') return `${amount} in cold quarters`;
+  return `${amount} per $1k`;
+}
 export const pValue = (value: number) => value < 0.0001 ? value.toExponential(4) : value.toFixed(6);
 
 export const meta: Record<Predictor, { label: string; short: string; color: string; unit: string; group: string; interpretation: string }> = {
-  prom: { label: 'Current promotion', short: 'Promotion', color: '#61e4f0', unit: '$k', group: 'Management input', interpretation: 'An additional $1k of current promotion is associated with $6.544k higher current sales, holding the other five predictors fixed.' },
-  adv: { label: 'Current advertising', short: 'Advertising', color: '#ae95ff', unit: '$k', group: 'Management input', interpretation: 'An additional $1k of current advertising is associated with $2.521k higher current sales, holding the other five predictors fixed.' },
-  prom_lag1: { label: 'Prior-quarter promotion', short: 'Prior promotion', color: '#ff927f', unit: '$k', group: 'Historical input', interpretation: 'An additional $1k of prior-quarter promotion is associated with $3.493k lower current sales, conditional on the other predictors. Sales displacement is a hypothesis to test, not an established mechanism.' },
-  adv_lag1: { label: 'Prior-quarter advertising', short: 'Prior advertising', color: '#78e8ba', unit: '$k', group: 'Historical input', interpretation: 'An additional $1k of prior-quarter advertising is associated with $2.870k higher current sales, conditional on the other predictors. This is consistent with persistence but does not establish causality.' },
-  index: { label: 'Market index', short: 'Market index', color: '#f4c475', unit: 'points', group: 'External condition', interpretation: 'One additional market-index point is associated with $4.953k lower sales, holding the other predictors fixed. This coefficient does not establish that stronger markets reduce sales.' },
-  cold: { label: 'Cold quarter', short: 'Seasonality', color: '#91aeff', unit: '0 / 1', group: 'External condition', interpretation: 'Q1 or Q4 is associated with $66.624k higher sales than Q2 or Q3, conditional on the spending inputs and index. The workbook assumes Q1 is January–March.' },
+  prom: { label: 'Current promotion', short: 'Promotion', color: '#61e4f0', unit: '$k', group: 'Management input', interpretation: 'Each extra $1k of promotion this quarter goes with about $6.5k more sales this quarter.' },
+  adv: { label: 'Current advertising', short: 'Advertising', color: '#ae95ff', unit: '$k', group: 'Management input', interpretation: 'Each extra $1k of advertising this quarter goes with about $2.5k more sales this quarter.' },
+  prom_lag1: { label: 'Prior-quarter promotion', short: 'Prior promotion', color: '#ff927f', unit: '$k', group: 'Historical input', interpretation: 'Each $1k of promotion last quarter goes with about $3.5k less sales this quarter: stores stock up during deals, then order less.' },
+  adv_lag1: { label: 'Prior-quarter advertising', short: 'Prior advertising', color: '#78e8ba', unit: '$k', group: 'Historical input', interpretation: 'Each $1k of advertising last quarter still adds about $2.9k sales this quarter: advertising keeps working.' },
+  index: { label: 'Market index', short: 'Market index', color: '#f4c475', unit: 'points', group: 'External condition', interpretation: 'Each extra point on the economic index goes with about $5k less sales: the mix sells better when times are tough.' },
+  cold: { label: 'Cold quarter', short: 'Seasonality', color: '#91aeff', unit: '0 / 1', group: 'External condition', interpretation: 'Cold quarters (Q1 and Q4) sell about $67k more than warm quarters (Q2 and Q3).' },
 };

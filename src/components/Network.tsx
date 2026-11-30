@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { select, zoom, zoomIdentity, type ZoomTransform } from 'd3';
-import { baseline, meta, money, predictors, rows, signed } from '../lib/model';
+import { baseline, effectLabel, meta, money, predictors, rows, signed } from '../lib/model';
 import { edgeWidth, HUB as DESKTOP_HUB, MOBILE_HUB, MOBILE_WORLD, mobilePositions, particlePosition, positions as desktopPositions, WORLD as DESKTOP_WORLD } from '../lib/network';
 import type { Predictor } from '../types/model';
 
@@ -243,16 +243,15 @@ export default function Network(props: Props) {
             onFocus={()=>onSelect(p.key)}
             onClick={event => { event.stopPropagation(); onSelect(p.key); }}
             onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(p.key); } }}>
-            <title>{meta[p.key].label}: regression coefficient b = {p.coefficient}; standardized link scale β* = {p.standardizedBeta}. Conditional association, not causal importance.</title>
+            <title>{meta[p.key].label}: {meta[p.key].interpretation}</title>
             <rect x={pos.x-105} y={pos.y+58} width={210} height={compact ? 60 : 78} rx={6} fill="transparent" />
             <text x={pos.x} y={pos.y+78} fill={meta[p.key].color} className="cluster-name">{meta[p.key].short}</text>
-            <text x={pos.x} y={pos.y+101} className="cluster-coefficient">b {signed(p.coefficient, 4)}</text>
-            {!compact && <text x={pos.x} y={pos.y+123} className="cluster-beta">LINK SCALE · β* {signed(p.standardizedBeta, 3)}</text>}
+            <text x={pos.x} y={pos.y+101} className="cluster-coefficient">{effectLabel(p.key, p.coefficient)}</text>
           </g>;
         })}
       </g>
     </svg>
-    <div className="network-topline"><span>23 QUARTERS / SIX MODEL ASSOCIATIONS</span><span>LIGHT TRAILS ARE DECORATIVE</span></div>
+    <div className="network-topline"><span>23 QUARTERS · SIX SALES DRIVERS</span><span>THICKER LINE = STRONGER DRIVER</span></div>
     <div className="zoom-tools" aria-label="Network zoom controls">
       <button onClick={() => changeZoom(1.25)} aria-label="Zoom in">+</button>
       <button onClick={() => changeZoom(.8)} aria-label="Zoom out">−</button>

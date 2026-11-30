@@ -1,7 +1,7 @@
 import { baseline } from './model';
 import type { Inputs } from '../types/model';
 
-export const researchQuestion = 'How can QKitch use historical marketing spending and market conditions to better understand sales and evaluate future decisions?';
+export const researchQuestion = 'What really drives Quality Kitchens meat loaf mix sales, and how should next year’s promotion and advertising budget be spent?';
 export type SimulatorMode = 'presentation' | 'advanced';
 // A view of the inputs, not a second model. Advanced assumptions remain stored separately.
 export function presentationInputs(inputs: Inputs): Inputs {
